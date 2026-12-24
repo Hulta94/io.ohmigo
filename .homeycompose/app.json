@@ -43,11 +43,11 @@
     ]
   },
   "homeyCommunityTopicId": 76407,
-  "source": "https://github.com/oh2th/io.ohmigo",
+  "source": "https://github.com/oh2th-homey/io.ohmigo",
   "homepage": "https://ohmigo.io",
-  "support": "https://github.com/oh2th/io.ohmigo/issues",
+  "support": "https://github.com/oh2th-homey/io.ohmigo/issues",
   "bugs": {
-    "url": "https://github.com/oh2th/io.ohmigo/issues"
+    "url": "https://github.com/oh2th-homey/io.ohmigo/issues"
   },
   "contributors": {
     "developers": [
