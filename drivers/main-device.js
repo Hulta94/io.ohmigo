@@ -2,7 +2,7 @@
 
 const { Device } = require('homey');
 const {
-  sleep, checkCapabilities, setCapabilityValuesInterval, clearIntervals,
+  sleep, checkCapabilities, setCapabilityValuesInterval, clearIntervals, formatUptime,
 } = require('../lib/helpers');
 const OhmOnWifiAPI = require('../lib/ohmonwifi');
 
@@ -22,19 +22,19 @@ module.exports = class mainDevice extends Device {
     this.interval = settings.interval * 1000;
     this.uptimeUpdate = true; // Update uptime only every second interval
 
-    checkCapabilities(this);
+    await checkCapabilities(this);
 
     try {
       await this.setCapabilityOptions('target_temperature', { min: settings.min_temp, max: settings.max_temp });
       await this.setCapabilityListeners();
-      await this.setCapabilityValues(true);
-      await this.setFlowListeners();
-      await sleep(this.interval);
-      setCapabilityValuesInterval(this, this.interval);
     } catch (error) {
       this.log(`${this.getName()} - onInit error: ${error}`);
       this.setUnavailable(`Init error - ${error}`).catch(() => {});
     }
+    // Always start polling, also when the setup above failed or the device is offline:
+    // a successful poll makes the device available again.
+    await this.setCapabilityValues(true);
+    setCapabilityValuesInterval(this, this.interval);
 
     this.log(`${this.getName()} - onInit done`);
   }
@@ -43,19 +43,8 @@ module.exports = class mainDevice extends Device {
    * onAdded is called when the user adds the device, called just after pairing.
    */
   async onAdded() {
+    // Sensor type and firmware are synced to settings by the first poll in onInit.
     this.log(`${this.getName()} - onAdded`);
-    try {
-      const deviceInfo = await this.api.getInfo();
-      if (deviceInfo) {
-        this.log(`${this.getName()} - onAdded - device => `, deviceInfo);
-        await this.setSettings({ type: deviceInfo.type });
-        await this.setSettings({ firmware: deviceInfo.firmware });
-      }
-    } catch (error) {
-      this.log(`${this.getName()} - onAdded - error => `, error);
-      this.setUnavailable(`Device offline - ${error}`).catch(() => {});
-    }
-    this.log(`${this.getName()} - onAdded done`);
   }
 
   /**
@@ -71,40 +60,40 @@ module.exports = class mainDevice extends Device {
     if (changedKeys.includes('address')) {
       this.api.host = newSettings.address;
     }
+    if (changedKeys.includes('relay_title') && this.hasCapability('onoff')) {
+      await this.setRelayOptions(newSettings.relay_title);
+    }
+    if (changedKeys.includes('outdoor_as_actual')) {
+      await this.useOutdoorCapability(newSettings.outdoor_as_actual);
+    }
     if (changedKeys.includes('interval')) {
       try {
         await clearIntervals(this);
-        setCapabilityValuesInterval(this, newSettings.interval * 1000);
+        this.interval = newSettings.interval * 1000;
+        setCapabilityValuesInterval(this, this.interval);
       } catch (error) {
         this.log(`${this.getName()} - onSettings - error clearing intervals => `, error);
       }
     }
-    if (changedKeys.includes('type') && newSettings.type !== '99') {
+    const typeChanged = changedKeys.includes('type')
+      || (changedKeys.includes('custom_table') && newSettings.type === 'custom');
+    if (typeChanged && newSettings.type !== '99') {
       this.log(`${this.getName()} - onSettings - type: ${newSettings.type}`);
-      // Call API to set sensor type together with current temperature
-      try {
-        this.api.setTemperature(this.getCapabilityValue('target_temperature'), newSettings.type);
-      } catch (error) {
-        this.log(`${this.getName()} - onSettings - error setting sensor type => `, error);
-      }
+      // Throws on an invalid custom table, Homey then shows the error and keeps the old settings.
+      await this.applySensorType(newSettings.type, newSettings.custom_table);
     }
+    // A failed call throws: Homey shows the error and keeps the old settings.
     if (changedKeys.includes('min_temp')) {
       this.log(`${this.getName()} - onSettings - min_temp: ${newSettings.min_temp}`);
-      // Call API to set temperature range
-      try {
-        this.api.setConfigMinTemp(newSettings.min_temp);
-      } catch (error) {
-        this.log(`${this.getName()} - onSettings - error setting min_temp => `, error);
-      }
+      await this.api.setConfigMinTemp(newSettings.min_temp);
     }
     if (changedKeys.includes('max_temp')) {
       this.log(`${this.getName()} - onSettings - max_temp: ${newSettings.max_temp}`);
-      // Call API to set temperature range
-      try {
-        this.api.setConfigMaxTemp(newSettings.max_temp);
-      } catch (error) {
-        this.log(`${this.getName()} - onSettings - error setting max_temp => `, error);
-      }
+      await this.api.setConfigMaxTemp(newSettings.max_temp);
+    }
+    if (changedKeys.includes('min_temp') || changedKeys.includes('max_temp')) {
+      await this.setCapabilityOptions('target_temperature', { min: newSettings.min_temp, max: newSettings.max_temp })
+        .catch((error) => this.log(`${this.getName()} - target_temperature options error: ${error}`));
     }
     this.log(`${this.getName()} - onSettings done`);
   }
@@ -123,6 +112,13 @@ module.exports = class mainDevice extends Device {
    */
   async onDeleted() {
     this.log(`${this.getName()} - onDeleted`);
+    clearIntervals(this);
+  }
+
+  /**
+   * onUninit is called when the app stops or restarts.
+   */
+  async onUninit() {
     clearIntervals(this);
   }
 
@@ -156,8 +152,9 @@ module.exports = class mainDevice extends Device {
     this.log(`${this.getName()} - type: ${discoveryResult.txt.devicetype}.`);
     // Update your connection details here, reconnect when the device is offline
     this.api.host = discoveryResult.address;
-    this.setSettings({ address: this.api.host });
-    this.setAvailable();
+    this.setSettings({ address: this.api.host })
+      .catch((error) => this.log(`${this.getName()} - address setting error: ${error}`));
+    this.setAvailable().catch(() => {});
   }
 
   /**
@@ -174,24 +171,110 @@ module.exports = class mainDevice extends Device {
    */
   async setCapabilityListeners() {
     this.registerCapabilityListener('target_temperature', this.onCapability_TARGET_TEMPERATURE.bind(this));
+    if (this.hasCapability('onoff')) await this.registerRelayListener();
   }
 
   /**
-   * Capability Listeners for Flow actions
+   * Set a numeric value for a capability that only some models report (G2),
+   * adding the capability the first time a number is seen.
+   * @param {string} key
+   * @param {string|number} raw Value from the device, skipped when not a number
+   * @param {boolean} check
    */
-  async setFlowListeners() {
-    // 2024-10-04 DEPRECATED action card - set_target_temperature
-    this.homey.flow.getActionCard('set_target_temperature').registerRunListener(async (args, state) => {
-      const getCapabilityOptions = this.getCapabilityOptions('target_temperature');
-      if (args.temperature < getCapabilityOptions.min || args.temperature > getCapabilityOptions.max) {
-        return Promise.reject(new Error(`Temperature must be between ${getCapabilityOptions.min} and ${getCapabilityOptions.max}`));
-      }
-      args.device.onCapability_TARGET_TEMPERATURE(args.temperature);
-    });
+  async setOptionalValue(key, raw, check) {
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value)) return;
+    if (!this.hasCapability(key)) await this.addCapability(key);
+    await this.setValue(key, value, check);
+  }
 
-    // 2024-10-04 NEW action card - target_temperature_set
-    this.homey.flow.getActionCard('target_temperature_set').registerRunListener((args, state) => {
-      args.device.onCapability_TARGET_TEMPERATURE(args.target_temperature);
+  /**
+   * The measured outdoor temperature is either the device's actual temperature (measure_temperature,
+   * also used for the zone temperature) or only an extra sensor value (measure_temperature.outdoor).
+   * Adds the chosen capability, moves the value and removes the other one.
+   * @param {boolean} asActual The outdoor_as_actual setting, on unless explicitly false
+   * @param {boolean} add Add the capability also when the device has neither yet
+   * @returns {string} The capability in use
+   */
+  async useOutdoorCapability(asActual, add = false) {
+    const actual = 'measure_temperature';
+    const sensor = 'measure_temperature.outdoor';
+    const [key, other] = asActual === false ? [sensor, actual] : [actual, sensor];
+    const move = this.hasCapability(other);
+    if (!this.hasCapability(key) && (add || move)) {
+      await this.addCapability(key);
+      await this.setCapabilityOptions(key, {
+        title: { en: 'Sensor input temperature', sv: 'Givarens temperatur' },
+      });
+      if (move) await this.setCapabilityValue(key, this.getCapabilityValue(other));
+    }
+    if (move) await this.removeCapability(other);
+    return key;
+  }
+
+  /**
+   * AUX sensor (G2 firmware 1.1.1+ with the AUX hardware option), measured in both ACTIVE and
+   * BYPASS. The capability is added at the first valid reading and is emptied when the
+   * sensor stops giving one, so a stale temperature is never shown.
+   * @param {object} device Device info
+   * @param {boolean} check
+   */
+  async updateAuxTemperature(device, check) {
+    const key = 'measure_temperature.aux';
+    const raw = device.aux_available === false ? NaN : parseFloat(device.aux_temperature);
+    const value = Number.isFinite(raw) ? raw : null;
+    if (!this.hasCapability(key)) {
+      if (value === null) return;
+      await this.addCapability(key);
+      await this.setCapabilityOptions(key, {
+        title: { en: 'AUX temperature', sv: 'AUX-temperatur' },
+      });
+    }
+    await this.setValue(key, value, check);
+  }
+
+  /**
+   * Send a sensor type to the device.
+   * @param {string} type TYPE 1-33, or 'custom' to use the custom table (G2 only)
+   * @param {string} table Custom table text, used when type is 'custom'
+   */
+  async applySensorType(type, table = '') {
+    if (type === 'custom') {
+      if (!this.api.g2) throw new Error('A custom table is only supported on G2.');
+      return this.api.setType(OhmOnWifiAPI.parseCustomTable(table));
+    }
+    if (this.api.g2) return this.api.setType(type);
+    return this.api.setTemperature(this.getCapabilityValue('target_temperature'), type);
+  }
+
+  /**
+   * Relay button name (from the relay_title setting) and Insights names.
+   * @param {string} name
+   */
+  async setRelayOptions(name) {
+    const title = (name || '').trim()
+      ? name.trim()
+      : { en: 'Active (off = bypass)', sv: 'Aktiv (av = bypass)' };
+    await this.setCapabilityOptions('onoff', {
+      title,
+      insightsTitleTrue: { en: 'Active', sv: 'Aktiv' },
+      insightsTitleFalse: { en: 'Bypass', sv: 'Bypass' },
+    }).catch((error) => this.log(`${this.getName()} - onoff options error: ${error}`));
+  }
+
+  /**
+   * Relay listener (G2 only), registered once the onoff capability exists.
+   */
+  async registerRelayListener() {
+    if (this.relayListener) return;
+    this.relayListener = true;
+    // Set every start so devices that already have onoff get the names too.
+    await this.setRelayOptions(this.getSettings().relay_title);
+    this.registerCapabilityListener('onoff', async (value) => {
+      this.log(`${this.getName()} - onCapability_ONOFF: ${value}`);
+      // Applies to the app and to flows. The relay can still be switched on the device's own page.
+      if (this.getSettings().relay_lock === true) throw new Error(this.homey.__('relay_locked'));
+      await this.api.setRelay(value);
     });
   }
 
@@ -201,13 +284,53 @@ module.exports = class mainDevice extends Device {
    */
   async onCapability_TARGET_TEMPERATURE(value) {
     this.log(`${this.getName()} - onCapability_TARGET_TEMPERATURE: ${value}`);
+    // Throws when the device does not ack: the app shows the error and the value reverts.
+    await this.setTargetTemperature(value);
+  }
+
+  /**
+   * Send a target temperature to the device and fire the changed trigger.
+   * @param {number} value
+   */
+  async setTargetTemperature(value) {
+    const settings = this.getSettings();
+    let sensorType = settings.type;
+    // G2 keeps its type, it is only sent when the type setting changes.
+    if (sensorType === '99' || sensorType === 'custom' || this.api.g2) sensorType = null;
+    const oldValue = this.getCapabilityValue('target_temperature');
+    await this.api.setTemperature(value, sensorType);
+    if (oldValue !== value) await this.triggerFlows('target_temperature', value);
+  }
+
+  /**
+   * Flow action: set the device and show the new value right away.
+   * @param {number} value
+   */
+  async setTargetTemperatureFromFlow(value) {
+    await this.setTargetTemperature(value);
+    await this.setCapabilityValue('target_temperature', value)
+      .catch((error) => this.log(`${this.getName()} - setCapabilityValue error: ${error}`));
+  }
+
+  /**
+   * Fire the app's "changed" trigger cards.
+   * @param {string} key Capability
+   * @param {number} value New value
+   */
+  async triggerFlows(key, value) {
     try {
-      const settings = this.getSettings();
-      let sensorType = settings.type;
-      if (sensorType === '99') sensorType = null;
-      this.api.setTemperature(value, sensorType);
+      if (key === 'output_temperature') {
+        await this.homey.flow.getDeviceTriggerCard('output_temperature_changed')
+          .trigger(this, { output_temperature: value });
+      } else if (key === 'measure_temperature.aux' && value !== null) {
+        await this.homey.flow.getDeviceTriggerCard('aux_temperature_changed')
+          .trigger(this, { aux_temperature: value });
+      } else if (key === 'target_temperature') {
+        await this.homey.flow.getTriggerCard('target_temperature_changed')
+          .trigger({ target_temperature: value });
+      }
     } catch (error) {
-      this.log(`${this.getName()} - onCapability_TARGET_TEMPERATURE - error setting temperature => `, error);
+      this.log(`${this.getName()} - trigger ${key} error: ${error}`);
     }
   }
 
@@ -217,16 +340,14 @@ module.exports = class mainDevice extends Device {
   async setCapabilityValues(check = false) {
     try {
       const deviceInfo = await this.api.getInfo();
-      // Check if there was a connection error and throw the error message for catch.
-      if (deviceInfo.errno !== undefined) {
-        const error = `${deviceInfo.code} ${deviceInfo.address}:${deviceInfo.port}}`;
-        throw new Error(error);
-      }
-      if (deviceInfo.uptime === undefined) {
-        const error = 'Couldn\'t get uptime from device, check device.';
-        throw new Error(error);
+      // getInfo/getConfig return (not throw) an Error when the device can't be read.
+      if (deviceInfo instanceof Error) {
+        throw new Error(deviceInfo.errno !== undefined
+          ? `${deviceInfo.code} ${deviceInfo.address}:${deviceInfo.port}`
+          : deviceInfo.message);
       }
       const deviceConfig = await this.api.getConfig();
+      if (deviceConfig instanceof Error) throw deviceConfig;
       this.log(`deviceInfo: ${typeof deviceInfo} ${JSON.stringify(deviceInfo)}`);
       this.log(`deviceConfig: ${typeof deviceConfig} ${JSON.stringify(deviceConfig)}`);
       if (deviceInfo && deviceConfig) {
@@ -237,14 +358,38 @@ module.exports = class mainDevice extends Device {
 
         // Update settable temperature range and current temperature setting
         this.updateCapabilityOptions('target_temperature', { min: Number(device.min_temp), max: Number(device.max_temp) });
-        this.setValue('target_temperature', Number(device.temperature), check);
-        this.setValue('output_temperature', Number(device.temperature), check);
-        this.setValue('output_resistance', Number(device.resistance), check);
-        this.setValue('measure_type', `${settings.type} - ${device.type_name}`, check);
+        await this.setValue('target_temperature', Number(device.temperature), check);
+        await this.setValue('output_temperature', Number(device.temperature), check);
+        await this.setValue('output_resistance', Number(device.resistance), check);
+        await this.setValue('measure_type', `${settings.type} - ${device.type_name}`, check);
+
+        // G2 reads the real sensor it is connected to ("Sensor read value" on the device page).
+        // In BYPASS mode or while the sensor is disconnected the G2 reports "nan": skip.
+        if (Number.isFinite(parseFloat(device.outdoor_temperature))) {
+          const key = await this.useOutdoorCapability(settings.outdoor_as_actual, true);
+          await this.setValue(key, Number(device.outdoor_temperature), check);
+        }
+
+        await this.updateAuxTemperature(device, check);
+
+        // G2 relay: ON = ACTIVE, OFF = BYPASS.
+        if (device.relay === 'ON' || device.relay === 'OFF') {
+          if (!this.hasCapability('onoff')) await this.addCapability('onoff');
+          await this.registerRelayListener();
+          await this.setValue('onoff', device.relay === 'ON', check);
+        }
+
+        // G2 diagnostics.
+        await this.setOptionalValue('measure_wifi_signal', device.rssi, check);
+        await this.setOptionalValue('measure_chip_temperature', device.chip_temp, check);
 
         // Update uptime information
         if (this.uptimeUpdate) {
-          this.setValue('measure_uptime', device.uptime, check);
+          // Firmware 2.x has "boottime" instead of "uptime".
+          const uptime = device.uptime !== null && device.uptime !== undefined
+            ? String(device.uptime)
+            : formatUptime(device.boottime, this.homey.clock.getTimezone());
+          if (uptime !== null) await this.setValue('measure_uptime', uptime, check);
           this.uptimeUpdate = false;
         } else {
           this.uptimeUpdate = true;
@@ -252,7 +397,13 @@ module.exports = class mainDevice extends Device {
 
         this.log(`deviceType: OLD ${typeof settings.type} ${settings.type} NEW ${typeof device.type} ${device.type}`);
         // Update firmware and sensortype to settings if needed
-        if (device.type !== settings.type) await this.setSettings({ type: device.type });
+        if (String(device.type).includes('=')) {
+          // G2 custom table, reported as "t=r&t=r&...".
+          const current = String(settings.custom_table || '').trim().split(/[\s,;&]+/).join('&');
+          if (settings.type !== 'custom' || current !== device.type) {
+            await this.setSettings({ type: 'custom', custom_table: device.type.split('&').join(' ') });
+          }
+        } else if (device.type !== settings.type) await this.setSettings({ type: device.type });
         if (device.firmware !== settings.firmware) await this.setSettings({ firmware: device.firmware });
       }
     } catch (error) {
@@ -309,6 +460,9 @@ module.exports = class mainDevice extends Device {
 
       try {
         await this.setCapabilityValue(key, value);
+        if (!firstRun && oldVal !== value && oldVal !== null && oldVal !== undefined) {
+          await this.triggerFlows(key, value);
+        }
       } catch (error) {
         this.log(`${this.getName()} - setValue - error: ${error}`);
       }

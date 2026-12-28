@@ -1,0 +1,20 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Chip temperature",
+    "sv": "Chiptemperatur"
+  },
+  "hint": {
+    "en": "Temperature of the Ohmigo processor.",
+    "sv": "Temperatur på Ohmigos processor."
+  },
+  "getable": true,
+  "setable": false,
+  "units": {
+    "en": "°C"
+  },
+  "decimals": 1,
+  "uiComponent": "sensor",
+  "icon": "./assets/chip.svg",
+  "insights": true
+}

@@ -44,11 +44,11 @@
     ]
   },
   "homeyCommunityTopicId": 76407,
-  "source": "https://github.com/oh2th/io.ohmigo",
+  "source": "https://github.com/oh2th-homey/io.ohmigo",
   "homepage": "https://ohmigo.io",
-  "support": "https://github.com/oh2th/io.ohmigo/issues",
+  "support": "https://github.com/oh2th-homey/io.ohmigo/issues",
   "bugs": {
-    "url": "https://github.com/oh2th/io.ohmigo/issues"
+    "url": "https://github.com/oh2th-homey/io.ohmigo/issues"
   },
   "contributors": {
     "developers": [
@@ -77,6 +77,35 @@
   },
   "flow": {
     "triggers": [
+      {
+        "title": {
+          "en": "AUX temperature changed",
+          "sv": "AUX-temperaturen ändrades"
+        },
+        "hint": {
+          "en": "The temperature of the AUX sensor changed (G2 with AUX input only).",
+          "sv": "Temperaturen på AUX-givaren ändrades (endast G2 med AUX-ingång)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=ohm-on-wifi&capabilities=measure_temperature.aux"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "aux_temperature",
+            "type": "number",
+            "title": {
+              "en": "AUX temperature",
+              "sv": "AUX-temperatur"
+            },
+            "example": 21.5
+          }
+        ],
+        "id": "aux_temperature_changed"
+      },
       {
         "title": {
           "en": "Temperature changed",
@@ -139,6 +168,264 @@
     ],
     "actions": [
       {
+        "id": "set_output_resistance",
+        "title": {
+          "en": "Set the output resistance",
+          "sv": "Ställ in utgångens resistans"
+        },
+        "titleFormatted": {
+          "en": "Set the output resistance to [[resistance]] Ω",
+          "sv": "Ställ in utgångens resistans till [[resistance]] Ω"
+        },
+        "hint": {
+          "en": "Set the output directly in ohms instead of °C (G2: 68-9000000 Ω).",
+          "sv": "Ställ in utgången direkt i ohm i stället för °C (G2: 68-9000000 Ω)."
+        },
+        "args": [
+          {
+            "name": "resistance",
+            "type": "number",
+            "min": 68,
+            "max": 9000000,
+            "step": 0.1,
+            "placeholder": {
+              "en": "Ω"
+            }
+          },
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=ohm-on-wifi"
+          }
+        ]
+      },
+      {
+        "id": "set_sensor_type",
+        "title": {
+          "en": "Set the sensor type",
+          "sv": "Ställ in sensortyp"
+        },
+        "titleFormatted": {
+          "en": "Set the sensor type to [[type]]",
+          "sv": "Ställ in sensortyp till [[type]]"
+        },
+        "hint": {
+          "en": "Change the temperature to resistance table.",
+          "sv": "Byt tabell för temperatur till resistans."
+        },
+        "args": [
+          {
+            "name": "type",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "29",
+                "label": {
+                  "en": "AF60"
+                }
+              },
+              {
+                "id": "15",
+                "label": {
+                  "en": "BALCO500"
+                }
+              },
+              {
+                "id": "30",
+                "label": {
+                  "en": "CTC/NIBE"
+                }
+              },
+              {
+                "id": "31",
+                "label": {
+                  "en": "IVT4K7"
+                }
+              },
+              {
+                "id": "22",
+                "label": {
+                  "en": "KTY10-6"
+                }
+              },
+              {
+                "id": "19",
+                "label": {
+                  "en": "KTY11"
+                }
+              },
+              {
+                "id": "33",
+                "label": {
+                  "en": "KTY81/121"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "NI1000DIN"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "NI1000LG"
+                }
+              },
+              {
+                "id": "16",
+                "label": {
+                  "en": "NI500"
+                }
+              },
+              {
+                "id": "11",
+                "label": {
+                  "en": "NTC1K"
+                }
+              },
+              {
+                "id": "10",
+                "label": {
+                  "en": "NTC2K2"
+                }
+              },
+              {
+                "id": "17",
+                "label": {
+                  "en": "NTC3K"
+                }
+              },
+              {
+                "id": "28",
+                "label": {
+                  "en": "NTC5K"
+                }
+              },
+              {
+                "id": "7",
+                "label": {
+                  "en": "NTC10K"
+                }
+              },
+              {
+                "id": "24",
+                "label": {
+                  "en": "NTC12K"
+                }
+              },
+              {
+                "id": "8",
+                "label": {
+                  "en": "NTC20K"
+                }
+              },
+              {
+                "id": "18",
+                "label": {
+                  "en": "NTC22K"
+                }
+              },
+              {
+                "id": "32",
+                "label": {
+                  "en": "NTC30K"
+                }
+              },
+              {
+                "id": "26",
+                "label": {
+                  "en": "NTC50K"
+                }
+              },
+              {
+                "id": "14",
+                "label": {
+                  "en": "NTC5220"
+                }
+              },
+              {
+                "id": "13",
+                "label": {
+                  "en": "PT100"
+                }
+              },
+              {
+                "id": "23",
+                "label": {
+                  "en": "PT500"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "PT1000"
+                }
+              },
+              {
+                "id": "27",
+                "label": {
+                  "en": "PT1000X"
+                }
+              },
+              {
+                "id": "21",
+                "label": {
+                  "en": "PT1000DAN"
+                }
+              },
+              {
+                "id": "25",
+                "label": {
+                  "en": "PTC1650"
+                }
+              },
+              {
+                "id": "20",
+                "label": {
+                  "en": "PTC5224"
+                }
+              },
+              {
+                "id": "9",
+                "label": {
+                  "en": "QAC31"
+                }
+              },
+              {
+                "id": "5",
+                "label": {
+                  "en": "STAEFA-T1"
+                }
+              },
+              {
+                "id": "6",
+                "label": {
+                  "en": "T7043B"
+                }
+              },
+              {
+                "id": "4",
+                "label": {
+                  "en": "TA-EGU"
+                }
+              },
+              {
+                "id": "12",
+                "label": {
+                  "en": "VRC693"
+                }
+              }
+            ]
+          },
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=ohm-on-wifi"
+          }
+        ]
+      },
+      {
         "title": {
           "en": "Set temperature",
           "sv": "Ställ in temperatur"
@@ -191,12 +478,13 @@
         "args": [
           {
             "name": "target_temperature",
-            "type": "range",
+            "type": "number",
             "min": -50,
             "max": 70,
-            "step": 0.5,
-            "label": "°C",
-            "labelDecimals": 1
+            "step": 0.1,
+            "placeholder": {
+              "en": "°C"
+            }
           },
           {
             "type": "device",
@@ -223,6 +511,9 @@
       "discovery": "mdns-ohmigo",
       "pair": [
         {
+          "id": "select_pairing"
+        },
+        {
           "id": "list_devices",
           "template": "list_devices",
           "navigation": {
@@ -235,9 +526,6 @@
           "navigation": {
             "next": "done"
           }
-        },
-        {
-          "id": "select_pairing"
         },
         {
           "id": "manual_pairing"
@@ -278,7 +566,7 @@
                 "en": "Update interval",
                 "sv": "Uppdateringsintervall"
               },
-              "value": 5,
+              "value": 30,
               "min": 5,
               "max": 300,
               "units": {
@@ -307,6 +595,13 @@
                   "id": "99",
                   "label": {
                     "en": "DEFAULT"
+                  }
+                },
+                {
+                  "id": "custom",
+                  "label": {
+                    "en": "Custom table (G2)",
+                    "sv": "Egen tabell (G2)"
                   }
                 },
                 {
@@ -510,6 +805,19 @@
               ]
             },
             {
+              "id": "custom_table",
+              "type": "textarea",
+              "label": {
+                "en": "Custom table (G2)",
+                "sv": "Egen tabell (G2)"
+              },
+              "value": "",
+              "hint": {
+                "en": "Used when Sensor type is \"Custom table (G2)\". Exactly 21 pairs temp=ohm, e.g. -30=81700 -25=60400 ... 70=824. Separate with spaces, commas, & or new lines. Temperature -100..100 (whole degrees), resistance 68..9000000 Ω.",
+                "sv": "Används när Sensortyp är \"Egen tabell (G2)\". Exakt 21 par temp=ohm, t.ex. -30=81700 -25=60400 ... 70=824. Separera med mellanslag, komma, & eller ny rad. Temperatur -100..100 (hela grader), resistans 68..9000000 Ω."
+              }
+            },
+            {
               "id": "min_temp",
               "type": "number",
               "label": {
@@ -543,6 +851,45 @@
               "hint": {
                 "en": "Maximum temperature supported by the target device.",
                 "sv": "Maximal temperatur som stöds av målenheten."
+              }
+            },
+            {
+              "id": "relay_title",
+              "type": "text",
+              "label": {
+                "en": "Relay button name",
+                "sv": "Namn på reläknappen"
+              },
+              "value": "",
+              "hint": {
+                "en": "Name of the relay on/off button (G2 only). On = ACTIVE, off = BYPASS. Leave empty for the default name.",
+                "sv": "Namn på reläets på/av-knapp (endast G2). På = AKTIV, av = BYPASS. Lämna tomt för standardnamnet."
+              }
+            },
+            {
+              "id": "relay_lock",
+              "type": "checkbox",
+              "label": {
+                "en": "Lock the relay",
+                "sv": "Lås reläet"
+              },
+              "value": false,
+              "hint": {
+                "en": "Blocks the relay on/off button in Homey, also from flows (G2 only). The relay can still be switched on the Ohmigo web page or over MQTT.",
+                "sv": "Spärrar reläets på/av-knapp i Homey, även från flöden (endast G2). Reläet kan fortfarande ändras på Ohmigos webbsida eller via MQTT."
+              }
+            },
+            {
+              "id": "outdoor_as_actual",
+              "type": "checkbox",
+              "label": {
+                "en": "Show measured outdoor temperature as actual temperature",
+                "sv": "Visa uppmätt utetemperatur som aktuell temperatur"
+              },
+              "value": true,
+              "hint": {
+                "en": "On: the measured outdoor temperature is the device's actual temperature. Off: it is only shown as an extra sensor value (G2 only). Flows and Insights that use the value must be selected again after a change.",
+                "sv": "På: uppmätt utetemperatur är enhetens aktuella temperatur. Av: den visas bara som ett extra sensorvärde (endast G2). Flöden och Insikter som använder värdet måste väljas om efter ändring."
               }
             },
             {
@@ -589,6 +936,26 @@
     }
   ],
   "capabilities": {
+    "measure_chip_temperature": {
+      "type": "number",
+      "title": {
+        "en": "Chip temperature",
+        "sv": "Chiptemperatur"
+      },
+      "hint": {
+        "en": "Temperature of the Ohmigo processor.",
+        "sv": "Temperatur på Ohmigos processor."
+      },
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "°C"
+      },
+      "decimals": 1,
+      "uiComponent": "sensor",
+      "icon": "./assets/chip.svg",
+      "insights": true
+    },
     "measure_type": {
       "type": "string",
       "title": {
@@ -618,6 +985,26 @@
       "setable": false,
       "icon": "./assets/uptime.svg",
       "insights": false
+    },
+    "measure_wifi_signal": {
+      "type": "number",
+      "title": {
+        "en": "WiFi signal",
+        "sv": "WiFi-signal"
+      },
+      "hint": {
+        "en": "WiFi signal strength (RSSI). Below about -80 dBm the connection gets unreliable.",
+        "sv": "WiFi-signalstyrka (RSSI). Under ca -80 dBm blir anslutningen opålitlig."
+      },
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "dBm"
+      },
+      "decimals": 0,
+      "uiComponent": "sensor",
+      "icon": "./assets/wifi.svg",
+      "insights": true
     },
     "output_resistance": {
       "type": "number",
