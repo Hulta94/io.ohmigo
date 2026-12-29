@@ -16,9 +16,10 @@
     "select": {
       "title": "Pairing",
       "subtitle": "Select the pairing mode you want to use",
-      "intro": "You can try automatic pairing again or try pairing manually, if you know the IP address of your device.",
+      "intro": "Search the network automatically, or pair manually with the IP address of your device.",
       "manual": "Manual pairing",
       "auto": "Automatic pairing"
     }
- }
+  },
+  "relay_locked": "The relay is locked in the device settings."
 }

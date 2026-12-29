@@ -7,6 +7,41 @@ module.exports = class mainDriver extends Homey.Driver {
 
   onInit() {
     this.log('Driver init', this.id);
+    this.setFlowListeners();
+  }
+
+  /**
+   * Flow action cards. Registered once here (not per device); each run uses args.device.
+   */
+  setFlowListeners() {
+    const { flow } = this.homey;
+
+    const setTarget = async (device, value) => {
+      const { min, max } = device.getCapabilityOptions('target_temperature');
+      if (value < min || value > max) {
+        throw new Error(`Temperature must be between ${min} and ${max}`);
+      }
+      await device.setTargetTemperatureFromFlow(value);
+    };
+
+    // 2024-10-04 DEPRECATED action card - set_target_temperature
+    flow.getActionCard('set_target_temperature').registerRunListener(async (args) => {
+      await setTarget(args.device, args.temperature);
+    });
+
+    // 2024-10-04 NEW action card - target_temperature_set
+    flow.getActionCard('target_temperature_set').registerRunListener(async (args) => {
+      await setTarget(args.device, args.target_temperature);
+    });
+
+    flow.getActionCard('set_output_resistance').registerRunListener(async (args) => {
+      await args.device.api.setRoutResistance(args.resistance);
+    });
+
+    flow.getActionCard('set_sensor_type').registerRunListener(async (args) => {
+      await args.device.applySensorType(args.type);
+      await args.device.setSettings({ type: args.type });
+    });
   }
 
   async onPair(session) {
@@ -54,7 +89,10 @@ module.exports = class mainDriver extends Homey.Driver {
       api.protocol = 'http';
       api.host = data.address;
       const initialInfo = await api.getInfo();
-      console.log(initialInfo);
+      this.log('manual_pairing', data.address, initialInfo);
+      if (initialInfo instanceof Error || !initialInfo || !initialInfo.deviceID) {
+        throw new Error(`No Ohmigo found at ${data.address}: ${initialInfo && initialInfo.message ? initialInfo.message : 'no device info'}`);
+      }
       try {
         deviceArray = {
           name: initialInfo.deviceName,
@@ -62,7 +100,7 @@ module.exports = class mainDriver extends Homey.Driver {
             id: initialInfo.deviceID,
           },
           settings: {
-            address: initialInfo.deviceIP,
+            address: initialInfo.deviceIP || data.address,
             serial: initialInfo.deviceID,
             firmware: initialInfo.firmware,
           },

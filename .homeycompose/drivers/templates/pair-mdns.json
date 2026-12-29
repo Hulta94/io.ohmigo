@@ -2,6 +2,9 @@
   "discovery": "mdns-ohmigo",
   "pair": [
     {
+      "id": "select_pairing"
+    },
+    {
       "id": "list_devices",
       "template": "list_devices",
       "navigation": {
@@ -14,9 +17,6 @@
       "navigation": {
         "next": "done"
       }
-    },
-    {
-      "id": "select_pairing"
     },
     {
       "id": "manual_pairing"
