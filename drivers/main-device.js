@@ -368,11 +368,12 @@ module.exports = class mainDevice extends Device {
         await this.setValue('measure_type', `${settings.type} - ${device.type_name}`, check);
 
         // G2 reads the real sensor it is connected to ("Sensor read value" on the device page).
-        // In BYPASS mode or while the sensor is disconnected the G2 reports "nan": skip.
-        if (Number.isFinite(parseFloat(device.outdoor_temperature))) {
-          const key = await this.useOutdoorCapability(settings.outdoor_as_actual, true);
-          await this.setValue(key, Number(device.outdoor_temperature), check);
-        }
+        // In BYPASS mode or while the sensor is disconnected the G2 reports "nan": the value is
+        // emptied so a stale temperature is never shown. setValue skips a missing capability.
+        const outdoor = parseFloat(device.outdoor_temperature);
+        const hasOutdoor = Number.isFinite(outdoor);
+        const outdoorKey = await this.useOutdoorCapability(settings.outdoor_as_actual, hasOutdoor);
+        await this.setValue(outdoorKey, hasOutdoor ? outdoor : null, check);
 
         await this.updateAuxTemperature(device, check);
 

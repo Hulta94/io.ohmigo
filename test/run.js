@@ -373,9 +373,17 @@ test('outdoor temperature: actual temperature or only a sensor value', async () 
   await d.setCapabilityValues();
   assert.strictEqual(d._caps[sensor], 8);
   assert.ok(!d.hasCapability(actual));
+  state.extra.outdoor_temperature = 'nan';
+  await d.setCapabilityValues();
+  assert.strictEqual(d._caps[sensor], null, 'emptied in BYPASS');
+  state.extra.outdoor_temperature = '8';
+  await d.setCapabilityValues();
   await change(true);
   assert.strictEqual(d._caps[actual], 8);
   assert.ok(!d.hasCapability(sensor));
+  state.extra.outdoor_temperature = 'nan';
+  await d.setCapabilityValues();
+  assert.strictEqual(d._caps[actual], null, 'actual temperature emptied in BYPASS');
   state.extra = {};
   await d.onUninit();
 });
