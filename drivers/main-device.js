@@ -180,11 +180,15 @@ module.exports = class mainDevice extends Device {
    * @param {string} key
    * @param {string|number} raw Value from the device, skipped when not a number
    * @param {boolean} check
+   * @param {object} options Capability options, all in one call: a new call replaces the earlier ones
    */
-  async setOptionalValue(key, raw, check) {
+  async setOptionalValue(key, raw, check, options) {
     const value = parseFloat(raw);
     if (!Number.isFinite(value)) return;
-    if (!this.hasCapability(key)) await this.addCapability(key);
+    if (!this.hasCapability(key)) {
+      await this.addCapability(key);
+      await this.setCapabilityOptions(key, options);
+    }
     await this.setValue(key, value, check);
   }
 
@@ -380,8 +384,14 @@ module.exports = class mainDevice extends Device {
         }
 
         // G2 diagnostics.
-        await this.setOptionalValue('measure_wifi_signal', device.rssi, check);
-        await this.setOptionalValue('measure_chip_temperature', device.chip_temp, check);
+        await this.setOptionalValue('measure_signal_strength', device.rssi, check, {
+          title: { en: 'WiFi signal', sv: 'WiFi-signal' },
+          units: { en: 'dBm' },
+          decimals: 0,
+        });
+        await this.setOptionalValue('measure_temperature.chip', device.chip_temp, check, {
+          title: { en: 'Chip temperature', sv: 'Chiptemperatur' },
+        });
 
         // Update uptime information
         if (this.uptimeUpdate) {

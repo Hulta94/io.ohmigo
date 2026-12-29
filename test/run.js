@@ -80,7 +80,7 @@ class Device extends Base {
   }
 
   async setCapabilityOptions(c, o) {
-    this._opts[c] = { ...(this._opts[c] || {}), ...o };
+    this._opts[c] = { ...o }; // replaces the earlier options, like Homey
   }
 
   registerCapabilityListener(c, fn) {
@@ -291,6 +291,27 @@ test('AUX sensor: added at first reading, trigger on change, emptied when unplug
   assert.strictEqual(triggers.length, 1, 'no trigger when unplugged');
   await require(path.join(appDir, 'lib/helpers.js')).checkCapabilities(d);
   assert.ok(d.hasCapability(key), 'kept after an app restart');
+  state.extra = {};
+  await d.onUninit();
+});
+test('WiFi signal and chip temperature: standard capabilities with options, old ones removed', async () => {
+  const [signal, chip] = ['measure_signal_strength', 'measure_temperature.chip'];
+  const d = makeDevice(host);
+  await d.addCapability('measure_wifi_signal');
+  await d.addCapability('measure_chip_temperature');
+  await d.onInit();
+  assert.ok(!d.hasCapability('measure_wifi_signal') && !d.hasCapability('measure_chip_temperature'), 'custom ones removed');
+  assert.strictEqual(d._caps[signal], -65);
+  assert.deepStrictEqual(d.getCapabilityOptions(signal), {
+    title: { en: 'WiFi signal', sv: 'WiFi-signal' }, units: { en: 'dBm' }, decimals: 0,
+  });
+  assert.ok(!d.hasCapability(chip), 'not added without a reading');
+  state.extra = { product: 'ohmonwifiG2', chip_temp: '48.5' };
+  await d.setCapabilityValues();
+  assert.strictEqual(d._caps[chip], 48.5);
+  assert.strictEqual(d.getCapabilityOptions(chip).title.en, 'Chip temperature');
+  await require(path.join(appDir, 'lib/helpers.js')).checkCapabilities(d);
+  assert.ok(d.hasCapability(signal) && d.hasCapability(chip), 'kept after an app restart');
   state.extra = {};
   await d.onUninit();
 });
