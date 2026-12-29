@@ -158,12 +158,12 @@ module.exports = class mainDevice extends Device {
   }
 
   /**
-   * Method is called after connection has been lost.
-   * FIXME: Not quite sure what this method is for.
+   * Method is called when the device has been found again, not when it is lost.
+   * If the device is unavailable, poll it now instead of waiting for the next interval.
    */
   onDiscoveryLastSeenChanged(discoveryResult) {
-    this.log(`${this.getName()} - offline - result: ${discoveryResult.address}.`);
-    this.setUnavailable('Discovery device offline.').catch(() => {});
+    this.log(`${this.getName()} - seen again - result: ${discoveryResult.address}.`);
+    if (this.onPollInterval && this.getAvailable() === false) this.setCapabilityValues();
   }
 
   /**

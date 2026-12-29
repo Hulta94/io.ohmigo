@@ -269,6 +269,19 @@ test('offline at start: unavailable but polling still starts', async () => {
   assert.match(d._reason, /ECONNREFUSED/);
   await d.onUninit();
 });
+test('discovery: seen again keeps the device available, and polls at once when it was unavailable', async () => {
+  const d = makeDevice(host);
+  await d.onInit();
+  state.calls.length = 0;
+  d.onDiscoveryLastSeenChanged({ address: host });
+  assert.strictEqual(d._available, true, d._reason);
+  assert.strictEqual(state.calls.length, 0, 'no extra poll when available');
+  await d.setUnavailable('offline');
+  d.onDiscoveryLastSeenChanged({ address: host });
+  for (let i = 0; i < 50 && !d._available; i++) await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(d._available, true, d._reason);
+  await d.onUninit();
+});
 test('set temperature while offline rejects', async () => {
   const d = makeDevice('127.0.0.1:1');
   d.api = new (require(path.join(appDir, 'lib/ohmonwifi.js')))();
