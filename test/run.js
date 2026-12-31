@@ -14,6 +14,7 @@ const realHost = process.argv[2]; // optional: read-only poll of a real Ohmigo
 const triggers = [];
 
 class Base {
+
   constructor() {
     this.homey = homey; this._listeners = {};
   }
@@ -25,8 +26,10 @@ class Base {
   error(...a) {
     this.log(...a);
   }
+
 }
 class Device extends Base {
+
   init({ settings, caps, driver }) {
     this._settings = { ...settings }; this._caps = {}; caps.forEach((c) => {
       this._caps[c] = null;
@@ -98,6 +101,7 @@ class Device extends Base {
   getAvailable() {
     return this._available;
   }
+
 }
 const actionCards = {};
 const homey = {
@@ -115,9 +119,11 @@ const homey = {
   },
 };
 class Driver extends Base {
+
   getDiscoveryStrategy() {
     return { getDiscoveryResults: () => ({}) };
   }
+
 }
 const fakeHomey = { Device, Driver, App: Base };
 const origResolve = Module._resolveFilename;
