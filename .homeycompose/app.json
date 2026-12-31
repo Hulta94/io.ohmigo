@@ -26,8 +26,7 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "author": {
-    "name": "Tapio Heiskanen",
-    "email": "oh2th@iki.fi"
+    "name": "Albin Hultgren"
   },
   "brandColor": "#2100a7",
   "tags": {
@@ -52,6 +51,9 @@
   "contributors": {
     "developers": [
       {
+        "name": "Tapio Heiskanen"
+      },
+      {
         "name": "Thorbjörn Geiser - Ohm on Wifi device and API"
       }
     ],
@@ -63,15 +65,5 @@
         "name": "🇸🇪 Thorbjörn Geiser"
       }
     ]
-  },
-  "contributing": {
-    "donate": {
-      "paypal": {
-        "username": "oh2th"
-      },
-      "githubSponsors": {
-        "username": "oh2th"
-      }
-    }
   }
 }
