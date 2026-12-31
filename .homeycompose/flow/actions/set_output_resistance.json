@@ -1,0 +1,32 @@
+{
+  "id": "set_output_resistance",
+  "title": {
+    "en": "Set the output resistance",
+    "sv": "Ställ in utgångens resistans"
+  },
+  "titleFormatted": {
+    "en": "Set the output resistance to [[resistance]] Ω",
+    "sv": "Ställ in utgångens resistans till [[resistance]] Ω"
+  },
+  "hint": {
+    "en": "Set the output directly in ohms instead of °C (G2: 68-9000000 Ω).",
+    "sv": "Ställ in utgången direkt i ohm i stället för °C (G2: 68-9000000 Ω)."
+  },
+  "args": [
+    {
+      "name": "resistance",
+      "type": "number",
+      "min": 68,
+      "max": 9000000,
+      "step": 0.1,
+      "placeholder": {
+        "en": "Ω"
+      }
+    },
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ohm-on-wifi"
+    }
+  ]
+}

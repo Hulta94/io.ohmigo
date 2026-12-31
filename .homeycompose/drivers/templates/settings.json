@@ -27,7 +27,7 @@
             "en": "Update interval",
             "sv": "Uppdateringsintervall"
           },
-          "value": 5,
+          "value": 30,
           "min": 5,
           "max": 300,
           "units": {
@@ -53,6 +53,7 @@
           "value": "1",
           "values": [
             { "id": "99", "label": { "en": "DEFAULT"} },
+            { "id": "custom", "label": { "en": "Custom table (G2)", "sv": "Egen tabell (G2)" } },
             { "id": "29", "label": { "en": "AF60"} },
             { "id": "15", "label": { "en": "BALCO500" } },
             { "id": "30", "label": { "en": "CTC/NIBE" } },
@@ -89,6 +90,19 @@
           ]
         },
         {
+          "id": "custom_table",
+          "type": "textarea",
+          "label": {
+            "en": "Custom table (G2)",
+            "sv": "Egen tabell (G2)"
+          },
+          "value": "",
+          "hint": {
+            "en": "Used when Sensor type is \"Custom table (G2)\". Exactly 21 pairs temp=ohm, e.g. -30=81700 -25=60400 ... 70=824. Separate with spaces, commas, & or new lines. Temperature -100..100 (whole degrees), resistance 68..9000000 Ω.",
+            "sv": "Används när Sensortyp är \"Egen tabell (G2)\". Exakt 21 par temp=ohm, t.ex. -30=81700 -25=60400 ... 70=824. Separera med mellanslag, komma, & eller ny rad. Temperatur -100..100 (hela grader), resistans 68..9000000 Ω."
+          }
+        },
+        {
           "id": "min_temp",
           "type": "number",
           "label": {
@@ -122,6 +136,45 @@
           "hint": {
             "en": "Maximum temperature supported by the target device.",
             "sv": "Maximal temperatur som stöds av målenheten."
+          }
+        },
+        {
+          "id": "relay_title",
+          "type": "text",
+          "label": {
+            "en": "Relay button name",
+            "sv": "Namn på reläknappen"
+          },
+          "value": "",
+          "hint": {
+            "en": "Name of the relay on/off button (G2 only). On = ACTIVE, off = BYPASS. Leave empty for the default name.",
+            "sv": "Namn på reläets på/av-knapp (endast G2). På = AKTIV, av = BYPASS. Lämna tomt för standardnamnet."
+          }
+        },
+        {
+          "id": "relay_lock",
+          "type": "checkbox",
+          "label": {
+            "en": "Lock the relay",
+            "sv": "Lås reläet"
+          },
+          "value": false,
+          "hint": {
+            "en": "Blocks the relay on/off button in Homey, also from flows (G2 only). The relay can still be switched on the Ohmigo web page or over MQTT.",
+            "sv": "Spärrar reläets på/av-knapp i Homey, även från flöden (endast G2). Reläet kan fortfarande ändras på Ohmigos webbsida eller via MQTT."
+          }
+        },
+        {
+          "id": "outdoor_as_actual",
+          "type": "checkbox",
+          "label": {
+            "en": "Show measured outdoor temperature as actual temperature",
+            "sv": "Visa uppmätt utetemperatur som aktuell temperatur"
+          },
+          "value": true,
+          "hint": {
+            "en": "On: the measured outdoor temperature is the device's actual temperature. Off: it is only shown as an extra sensor value (G2 only). Flows and Insights that use the value must be selected again after a change.",
+            "sv": "På: uppmätt utetemperatur är enhetens aktuella temperatur. Av: den visas bara som ett extra sensorvärde (endast G2). Flöden och Insikter som använder värdet måste väljas om efter ändring."
           }
         },
         {

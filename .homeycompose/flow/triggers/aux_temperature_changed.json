@@ -1,0 +1,28 @@
+{
+  "title": {
+    "en": "AUX temperature changed",
+    "sv": "AUX-temperaturen ändrades"
+  },
+  "hint": {
+    "en": "The temperature of the AUX sensor changed (G2 with AUX input only).",
+    "sv": "Temperaturen på AUX-givaren ändrades (endast G2 med AUX-ingång)."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ohm-on-wifi&capabilities=measure_temperature.aux"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "aux_temperature",
+      "type": "number",
+      "title": {
+        "en": "AUX temperature",
+        "sv": "AUX-temperatur"
+      },
+      "example": 21.5
+    }
+  ]
+}

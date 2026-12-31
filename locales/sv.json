@@ -16,9 +16,10 @@
     "select": {
       "title": "Parkoppling",
       "subtitle": "Välj det parningsläge du vill använda",
-      "intro": "Du kan prova automatisk ihopparning igen eller prova ihopparning manuellt, om du känner till din enhets IP-adress.",
+      "intro": "Sök automatiskt i nätverket, eller para ihop manuellt med enhetens IP-adress.",
       "manual": "Manuell ihopkoppling",
       "auto": "Automatisk ihopkoppling"
     }
- }
+  },
+  "relay_locked": "Reläet är låst i enhetens inställningar."
 }
