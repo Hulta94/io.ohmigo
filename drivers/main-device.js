@@ -81,7 +81,7 @@ module.exports = class mainDevice extends Device {
     }
     const typeChanged = changedKeys.includes('type')
       || (changedKeys.includes('custom_table') && newSettings.type === 'custom');
-    if (typeChanged && newSettings.type !== '99') {
+    if (typeChanged) {
       this.log(`${this.getName()} - onSettings - type: ${newSettings.type}`);
       // Throws on an invalid custom table, Homey then shows the error and keeps the old settings.
       await this.applySensorType(newSettings.type, newSettings.custom_table);
@@ -304,7 +304,8 @@ module.exports = class mainDevice extends Device {
     const settings = this.getSettings();
     let sensorType = settings.type;
     // G2 keeps its type, it is only sent when the type setting changes.
-    if (sensorType === '99' || sensorType === 'custom' || this.api.g2) sensorType = null;
+    // Nor is it sent when the device has a type we don't know, that would replace it.
+    if (this.unlistedType || sensorType === 'custom' || this.api.g2) sensorType = null;
     const oldValue = this.getCapabilityValue('target_temperature');
     await this.api.setTemperature(value, sensorType);
     if (oldValue !== value) await this.triggerFlows('target_temperature', value);
@@ -417,7 +418,16 @@ module.exports = class mainDevice extends Device {
           if (settings.type !== 'custom' || current !== device.type) {
             await this.setSettings({ type: 'custom', custom_table: device.type.split('&').join(' ') });
           }
-        } else if (device.type !== settings.type) await this.setSettings({ type: device.type });
+        } else if (device.type !== settings.type) {
+          // Homey refuses a type that isn't in the dropdown. That must not make the device unavailable.
+          try {
+            await this.setSettings({ type: device.type });
+            this.unlistedType = false;
+          } catch (error) {
+            this.unlistedType = true;
+            this.log(`${this.getName()} - sensor type ${device.type} not stored: ${error}`);
+          }
+        } else this.unlistedType = false;
         if (device.firmware !== settings.firmware) await this.setSettings({ firmware: device.firmware });
       }
     } catch (error) {

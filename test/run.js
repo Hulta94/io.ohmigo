@@ -12,6 +12,14 @@ const assert = require('assert');
 const appDir = path.resolve(__dirname, '..');
 const realHost = process.argv[2]; // optional: read-only poll of a real Ohmigo
 const triggers = [];
+// Values of the sensor type dropdown, Homey only stores one of these.
+const findSetting = (node, id) => {
+  if (!node || typeof node !== 'object') return null;
+  if (node.id === id && node.values) return node;
+  return Object.values(node).reduce((found, child) => found || findSetting(child, id), null);
+};
+const sensorTypes = findSetting(require(path.join(appDir, '.homeycompose/drivers/templates/settings.json')), 'type')
+  .values.map((v) => v.id);
 
 class Base {
 
@@ -51,6 +59,7 @@ class Device extends Base {
 
   async setSettings(s) {
     if (s.type !== undefined && typeof s.type !== 'string') throw new Error(`bad type ${s.type}`);
+    if (s.type !== undefined && !sensorTypes.includes(s.type)) throw new Error(`type ${s.type} is not in the list`);
     Object.assign(this._settings, s);
   }
 
@@ -140,7 +149,7 @@ require.cache['homey-stub'] = {
 
 // ---- fake Ohmigo (firmware 2.1.0 style, like the real unit) ----
 const state = {
-  temperature: '21.3', resistance: '25774.0', ack: 'ok', setconfig404: false, calls: [],
+  temperature: '21.3', resistance: '25774.0', ack: 'ok', setconfig404: false, type: '18', calls: [],
 };
 const server = http.createServer((req, res) => {
   state.calls.push(req.url);
@@ -158,7 +167,7 @@ const server = http.createServer((req, res) => {
       boottime: '2026-10-10 10:06:10',
       temperature: state.temperature,
       resistance: state.resistance,
-      type: '18',
+      type: state.type,
       type_name: 'NTC22K',
       ain: 'nan',
       ...state.extra,
@@ -166,7 +175,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.url === '/getconfig') {
     return json({
-      device_name: 'ohmonwifi', min_temp: '15', max_temp: '30', type: '18', type_name: 'NTC22K',
+      device_name: 'ohmonwifi', min_temp: '15', max_temp: '30', type: state.type, type_name: 'NTC22K',
     });
   }
   if (req.url.startsWith('/relay/') && state.relayApi) {
@@ -276,6 +285,25 @@ test('settings: min/max on G2 is refused with a clear message and nothing is sen
   await d.onUninit();
   state.extra = {};
   for (const lang of ['en', 'sv']) assert.ok(require(path.join(appDir, `locales/${lang}.json`)).g2_fixed_range, lang);
+});
+test('sensor type not in the list: the device stays available and keeps its type', async () => {
+  assert.ok(sensorTypes.includes('18') && sensorTypes.includes('custom') && !sensorTypes.includes('99'), 'DEFAULT is removed');
+  const d = makeDevice(host);
+  state.type = '99';
+  await d.onInit();
+  assert.strictEqual(d._available, true, d._reason);
+  assert.strictEqual(d.getSettings().type, '18');
+  state.calls.length = 0;
+  await d._listeners.target_temperature(21);
+  assert.deepStrictEqual(state.calls.filter((u) => /TYPE=/.test(u)), [], 'does not overwrite the type');
+  state.type = '7';
+  await d.setCapabilityValues();
+  assert.strictEqual(d.getSettings().type, '7', 'a listed type is stored again');
+  state.calls.length = 0;
+  await d._listeners.target_temperature(22);
+  assert.ok(state.calls.includes('/copydefault/?TYPE=7'));
+  state.type = '18';
+  await d.onUninit();
 });
 test('sensor type change on G1 sends copydefault (non-JSON body ok)', async () => {
   await dev.onSettings({ oldSettings: {}, newSettings: { ...dev.getSettings(), type: '7' }, changedKeys: ['type'] });

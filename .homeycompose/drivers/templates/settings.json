@@ -52,7 +52,6 @@
           },
           "value": "1",
           "values": [
-            { "id": "99", "label": { "en": "DEFAULT"} },
             { "id": "custom", "label": { "en": "Custom table (G2)", "sv": "Egen tabell (G2)" } },
             { "id": "29", "label": { "en": "AF60"} },
             { "id": "15", "label": { "en": "BALCO500" } },
