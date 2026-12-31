@@ -318,15 +318,14 @@ module.exports = class mainDevice extends Device {
 
   /**
    * Fire the app's "changed" trigger cards.
+   * Not output_temperature: Homey fires output_temperature_changed itself when that custom
+   * capability changes, so firing it here too would run flows twice.
    * @param {string} key Capability
    * @param {number} value New value
    */
   async triggerFlows(key, value) {
     try {
-      if (key === 'output_temperature') {
-        await this.homey.flow.getDeviceTriggerCard('output_temperature_changed')
-          .trigger(this, { output_temperature: value });
-      } else if (key === 'measure_temperature.aux' && value !== null) {
+      if (key === 'measure_temperature.aux' && value !== null) {
         await this.homey.flow.getDeviceTriggerCard('aux_temperature_changed')
           .trigger(this, { aux_temperature: value });
       } else if (key === 'target_temperature') {

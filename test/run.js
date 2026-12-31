@@ -75,6 +75,10 @@ class Device extends Base {
   }
 
   async setCapabilityValue(c, v) {
+    // Homey itself fires <capability>_changed for a custom capability with such a device trigger card.
+    if (c === 'output_temperature' && this._caps[c] !== null && this._caps[c] !== v) {
+      triggers.push({ id: 'output_temperature_changed', tokens: { output_temperature: v } });
+    }
     if (!(c in this._caps)) throw new Error(`no ${c}`); this._caps[c] = v;
   }
 
@@ -248,7 +252,8 @@ test('poll sees output change -> output trigger fires', async () => {
   triggers.length = 0;
   state.temperature = '19';
   await dev.setCapabilityValues();
-  assert.ok(triggers.some((t) => t.id === 'output_temperature_changed' && t.tokens.output_temperature === 19), JSON.stringify(triggers));
+  const output = triggers.filter((t) => t.id === 'output_temperature_changed');
+  assert.deepStrictEqual(output, [{ id: 'output_temperature_changed', tokens: { output_temperature: 19 } }], 'fires exactly once');
 });
 test('settings: min_temp failure rejects (Homey keeps old value)', async () => {
   state.setconfig404 = true;
