@@ -54,5 +54,9 @@
   "1.4.1": {
     "en": "Removed the sensor type \"DEFAULT\", which did nothing. Choose the sensor type your heating system uses instead. A device with a sensor type the app doesn't know no longer shows as unavailable.",
     "sv": "Tog bort sensortypen \"DEFAULT\", som inte gjorde något. Välj i stället den sensortyp som ditt värmesystem använder. En enhet med en sensortyp som appen inte känner till visas inte längre som otillgänglig."
+  },
+  "1.4.2": {
+    "en": "Support for Ohm On WiFi G2: relay on/off, measured outdoor temperature, AUX temperature and custom table. New flow cards to set the output resistance and sensor type. Shows WiFi signal. The app and flows now show an error when the device does not accept a value, and the \"Target temperature changed\" flow card now works. Removed the sensor type \"DEFAULT\", which did nothing. Requires Homey 12.2.0 or later.",
+    "sv": "Stöd för Ohm On WiFi G2: relä på/av, uppmätt utetemperatur, AUX-temperatur och egen tabell. Nya flödeskort för att ställa in utgångsresistans och givartyp. Visar WiFi-signalen. Appen och flöden visar nu ett fel när enheten inte tar emot ett värde, och flödeskortet \"Måltemperaturen ändrades\" fungerar nu. Tog bort sensortypen \"DEFAULT\", som inte gjorde något. Kräver Homey 12.2.0 eller senare."
   }
 }
