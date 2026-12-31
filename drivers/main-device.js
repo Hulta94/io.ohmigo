@@ -57,6 +57,10 @@ module.exports = class mainDevice extends Device {
    */
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     this.log(`${this.getName()} - onSettings: ${JSON.stringify(changedKeys)}`);
+    // The G2 has no command for its temperature range. Checked first, so nothing is applied when it is refused.
+    if (this.api.g2 && (changedKeys.includes('min_temp') || changedKeys.includes('max_temp'))) {
+      throw new Error(this.homey.__('g2_fixed_range'));
+    }
     if (changedKeys.includes('address')) {
       this.api.host = newSettings.address;
     }

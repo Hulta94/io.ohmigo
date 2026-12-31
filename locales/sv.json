@@ -21,5 +21,6 @@
       "auto": "Automatisk ihopkoppling"
     }
   },
-  "relay_locked": "Reläet är låst i enhetens inställningar."
+  "relay_locked": "Reläet är låst i enhetens inställningar.",
+  "g2_fixed_range": "Ohmigo G2 har ett fast temperaturområde som inte kan ändras."
 }

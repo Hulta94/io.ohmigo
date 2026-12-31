@@ -262,6 +262,21 @@ test('settings: min_temp failure rejects (Homey keeps old value)', async () => {
   await dev.onSettings({ oldSettings: {}, newSettings: { ...dev.getSettings(), min_temp: 10 }, changedKeys: ['min_temp'] });
   assert.strictEqual(dev.getCapabilityOptions('target_temperature').min, 10);
 });
+test('settings: min/max on G2 is refused with a clear message and nothing is sent', async () => {
+  state.extra = { product: 'ohmonwifiG2' };
+  const d = makeDevice(host);
+  await d.onInit();
+  state.calls.length = 0;
+  for (const key of ['min_temp', 'max_temp']) {
+    // The type is changed too: nothing may be applied when the save is refused.
+    const newSettings = { ...d.getSettings(), [key]: 20, type: '7' };
+    await assert.rejects(d.onSettings({ oldSettings: {}, newSettings, changedKeys: ['type', key] }), /fixed temperature range/);
+  }
+  assert.deepStrictEqual(state.calls, []);
+  await d.onUninit();
+  state.extra = {};
+  for (const lang of ['en', 'sv']) assert.ok(require(path.join(appDir, `locales/${lang}.json`)).g2_fixed_range, lang);
+});
 test('sensor type change on G1 sends copydefault (non-JSON body ok)', async () => {
   await dev.onSettings({ oldSettings: {}, newSettings: { ...dev.getSettings(), type: '7' }, changedKeys: ['type'] });
   assert.ok(state.calls.some((u) => u === '/copydefault/?TYPE=7'));

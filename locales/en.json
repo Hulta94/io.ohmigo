@@ -21,5 +21,6 @@
       "auto": "Automatic pairing"
     }
   },
-  "relay_locked": "The relay is locked in the device settings."
+  "relay_locked": "The relay is locked in the device settings.",
+  "g2_fixed_range": "Ohmigo G2 has a fixed temperature range that can't be changed."
 }
