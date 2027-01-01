@@ -1,11 +1,10 @@
-# Contributing to Athom and Homey
+# Contributing to Ohmigo - Ohm on Wifi
 
 First off all, thank you for taking the time to contribute!
 
-The following is a set of guidelines for contributing to Athom and its packages, which are hosted in the [Athom Organization](https://github.com/athombv) on GitHub. These are just guidelines, not rules. Use your best judgment, and feel free to contact us if you have any questions.
+The following is a set of guidelines for contributing to this Homey app, which is hosted in [Hulta94/io.ohmigo](https://github.com/Hulta94/io.ohmigo) on GitHub. These are just guidelines, not rules. Use your best judgment, and feel free to open an [issue](https://github.com/Hulta94/io.ohmigo/issues) if you have any questions.
 
-Please join our [community slack](https://slack.athom.com), if you have not done so already.
-We also have a [community forum](https://community.homey.app) for general discussions.
+For general discussions, use the app's topic on the [Homey community forum](https://community.homey.app/t/76407).
 
 
 ## Before submitting a bug or feature request
@@ -37,7 +36,7 @@ Capable programmers should always attempt to investigate and fix problems themse
 
 * Minimal changes. Only submit code relevant to the current issue. Other changes should go in new pull requests.
 * Minimal commits. Please squash to a single commit before sending your pull request.
-* No conflicts. Please rebase off the latest master before submitting.
+* No conflicts. Please rebase off the latest main before submitting.
 * Code conforming to the existing conventions and formats. i.e. Please don't reformat whitespace.
 * Passing tests in the test folder (if applicable). Use existing tests as a reference.
 * Relevant documentation.

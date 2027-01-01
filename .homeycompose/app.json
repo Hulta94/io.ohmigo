@@ -48,8 +48,18 @@
   "bugs": {
     "url": "https://github.com/Hulta94/io.ohmigo/issues"
   },
+  "contributing": {
+    "donate": {
+      "paypal": {
+        "username": "AlbinHultgren"
+      }
+    }
+  },
   "contributors": {
     "developers": [
+      {
+        "name": "Albin Hultgren"
+      },
       {
         "name": "Tapio Heiskanen"
       },
