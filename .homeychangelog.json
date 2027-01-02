@@ -62,5 +62,9 @@
   "1.4.3": {
     "en": "New name: Ohmigo - Ohmonwifi. Choose your model when adding a device: G1, Plus or G2. Added devices keep working, but add a G2 again as Ohmonwifi G2 to change its G2 settings. New for G2: relay, outdoor and AUX temperature, custom table. New flow cards for output resistance and sensor type. Better with weak WiFi and clearer errors. Requires Homey 12.2.0.",
     "sv": "Nytt namn: Ohmigo - Ohmonwifi. Välj modell när du lägger till en enhet: G1, Plus eller G2. Tillagda enheter fungerar som förut, men lägg till en G2 igen som Ohmonwifi G2 för att ändra dess G2-inställningar. Nytt för G2: relä, ute- och AUX-temperatur, egen tabell. Nya flödeskort för utgångsresistans och givartyp. Bättre vid svagt WiFi och tydligare fel. Kräver Homey 12.2.0."
+  },
+  "1.4.4": {
+    "en": "New name: Ohmigo - Ohmonwifi. Choose your model when adding a device: G1, Plus or G2. Added devices keep working, but add a G2 again as Ohmonwifi G2 to change its G2 settings. New for G2: relay, outdoor and AUX temperature, custom table. New flow cards for output resistance and sensor type. Better with weak WiFi and clearer errors. Requires Homey 12.2.0.",
+    "sv": "Nytt namn: Ohmigo - Ohmonwifi. Välj modell när du lägger till en enhet: G1, Plus eller G2. Tillagda enheter fungerar som förut, men lägg till en G2 igen som Ohmonwifi G2 för att ändra dess G2-inställningar. Nytt för G2: relä, ute- och AUX-temperatur, egen tabell. Nya flödeskort för utgångsresistans och givartyp. Bättre vid svagt WiFi och tydligare fel. Kräver Homey 12.2.0."
   }
 }
