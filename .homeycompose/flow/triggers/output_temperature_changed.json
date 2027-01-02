@@ -15,7 +15,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=ohm-on-wifi"
+      "filter": "driver_id=ohm-on-wifi|ohmonwifi-plus|ohmonwifi-g2"
     }
   ],
   "tokens": [

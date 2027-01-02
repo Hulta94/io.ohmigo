@@ -1,4 +1,4 @@
-# Contributing to Ohmigo - Ohm on Wifi
+# Contributing to Ohmigo - Ohmonwifi
 
 First off all, thank you for taking the time to contribute!
 

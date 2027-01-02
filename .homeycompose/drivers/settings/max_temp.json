@@ -1,0 +1,18 @@
+{
+  "id": "max_temp",
+  "type": "number",
+  "label": {
+    "en": "Maximum temperature",
+    "sv": "Maximal temperatur"
+  },
+  "value": 35,
+  "min": -50,
+  "max": 70,
+  "units": {
+    "en": "°C"
+  },
+  "hint": {
+    "en": "Maximum temperature supported by the target device.",
+    "sv": "Maximal temperatur som stöds av målenheten."
+  }
+}

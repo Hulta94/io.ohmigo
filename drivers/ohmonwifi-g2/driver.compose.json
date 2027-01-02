@@ -1,0 +1,18 @@
+{
+  "name": {
+    "en": "Ohmonwifi G2"
+  },
+  "class": "sensor",
+  "capabilities": [
+    "target_temperature",
+    "output_temperature",
+    "output_resistance",
+    "measure_type",
+    "measure_uptime"
+  ],
+  "$extends": [
+    "device",
+    "pair-mdns",
+    "settings-g2"
+  ]
+}

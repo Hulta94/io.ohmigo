@@ -1,0 +1,13 @@
+{
+  "id": "address",
+  "type": "text",
+  "label": {
+    "en": "IP address",
+    "sv": "IP-adress"
+  },
+  "value": "0.0.0.0",
+  "hint": {
+    "en": "IP address",
+    "sv": "IP-adress"
+  }
+}

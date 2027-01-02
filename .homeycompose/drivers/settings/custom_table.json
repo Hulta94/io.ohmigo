@@ -1,0 +1,13 @@
+{
+  "id": "custom_table",
+  "type": "textarea",
+  "label": {
+    "en": "Custom table",
+    "sv": "Egen tabell"
+  },
+  "value": "",
+  "hint": {
+    "en": "Used when Sensor type is \"Custom table\". Exactly 21 pairs temp=ohm, e.g. -30=81700 -25=60400 ... 70=824. Separate with spaces, commas, & or new lines. Temperature -100..100 (whole degrees), resistance 68..9000000 Ω.",
+    "sv": "Används när Sensortyp är \"Egen tabell\". Exakt 21 par temp=ohm, t.ex. -30=81700 -25=60400 ... 70=824. Separera med mellanslag, komma, & eller ny rad. Temperatur -100..100 (hela grader), resistans 68..9000000 Ω."
+  }
+}

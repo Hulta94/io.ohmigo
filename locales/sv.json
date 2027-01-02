@@ -16,11 +16,13 @@
     "select": {
       "title": "Parkoppling",
       "subtitle": "Välj det parningsläge du vill använda",
-      "intro": "Sök automatiskt i nätverket, eller para ihop manuellt med enhetens IP-adress.",
+      "intro": "Sök automatiskt i nätverket, eller para ihop manuellt med enhetens IP-adress. Bara enheter av den modell du valde hittas. Hittas inget? Gå tillbaka och välj en annan modell, eller ange IP-adressen.",
       "manual": "Manuell ihopkoppling",
       "auto": "Automatisk ihopkoppling"
     }
   },
   "relay_locked": "Reläet är låst i enhetens inställningar.",
-  "g2_fixed_range": "Ohmigo G2 har ett fast temperaturområde som inte kan ändras."
+  "g2_fixed_range": "Den här Ohmigo-modellen har ett fast temperaturområde som inte kan ändras.",
+  "wrong_model": "Det här är en __model__. Gå tillbaka och välj den modellen i stället.",
+  "already_added": "Enheten finns redan i Homey som \"__name__\"."
 }

@@ -1,0 +1,13 @@
+{
+  "id": "outdoor_as_actual",
+  "type": "checkbox",
+  "label": {
+    "en": "Show measured outdoor temperature as actual temperature",
+    "sv": "Visa uppmätt utetemperatur som aktuell temperatur"
+  },
+  "value": true,
+  "hint": {
+    "en": "On: the measured outdoor temperature is the device's actual temperature. Off: it is only shown as an extra sensor value. Flows and Insights that use the value must be selected again after a change.",
+    "sv": "På: uppmätt utetemperatur är enhetens aktuella temperatur. Av: den visas bara som ett extra sensorvärde. Flöden och Insikter som använder värdet måste väljas om efter ändring."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "relay_lock",
+  "type": "checkbox",
+  "label": {
+    "en": "Lock the relay",
+    "sv": "Lås reläet"
+  },
+  "value": false,
+  "hint": {
+    "en": "Blocks the relay on/off button in Homey, also from flows. The relay can still be switched on the Ohmigo web page or over MQTT.",
+    "sv": "Spärrar reläets på/av-knapp i Homey, även från flöden. Reläet kan fortfarande ändras på Ohmigos webbsida eller via MQTT."
+  }
+}

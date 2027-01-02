@@ -1,0 +1,19 @@
+{
+  "id": "interval",
+  "type": "number",
+  "label": {
+    "en": "Update interval",
+    "sv": "Uppdateringsintervall"
+  },
+  "value": 30,
+  "min": 5,
+  "max": 300,
+  "units": {
+    "en": "seconds",
+    "sv": "sekunder"
+  },
+  "hint": {
+    "en": "Update interval 5-300 seconds.",
+    "sv": "Uppdateringsintervall 5-300 sekunder."
+  }
+}

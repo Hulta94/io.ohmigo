@@ -18,7 +18,7 @@ const findSetting = (node, id) => {
   if (node.id === id && node.values) return node;
   return Object.values(node).reduce((found, child) => found || findSetting(child, id), null);
 };
-const sensorTypes = findSetting(require(path.join(appDir, '.homeycompose/drivers/templates/settings.json')), 'type')
+const sensorTypes = findSetting(require(path.join(appDir, '.homeycompose/drivers/settings/type-g2.json')), 'type')
   .values.map((v) => v.id);
 
 class Base {
@@ -117,9 +117,12 @@ class Device extends Base {
 
 }
 const actionCards = {};
+const allDrivers = {};
+let discovered = {};
 const homey = {
   manifest: { id: 'io.ohmigo', version: 'test' },
-  __: (key) => require(path.join(appDir, 'locales/en.json'))[key],
+  __: (key, tokens = {}) => require(path.join(appDir, 'locales/en.json'))[key].replace(/__(\w+?)__/g, (m, tag) => tokens[tag]),
+  drivers: { getDrivers: () => allDrivers },
   clock: { getTimezone: () => 'Europe/Stockholm' },
   flow: {
     getActionCard: (id) => ({
@@ -133,8 +136,12 @@ const homey = {
 };
 class Driver extends Base {
 
+  getDevices() {
+    return this.devices || [];
+  }
+
   getDiscoveryStrategy() {
-    return { getDiscoveryResults: () => ({}) };
+    return { getDiscoveryResults: () => discovered };
   }
 
 }
@@ -174,6 +181,9 @@ const server = http.createServer((req, res) => {
     });
   }
   if (req.url === '/getconfig') {
+    if (state.noGetconfig) {
+      res.writeHead(404); return res.end('<html>');
+    }
     return json({
       device_name: 'ohmonwifi', min_temp: '15', max_temp: '30', type: state.type, type_name: 'NTC22K',
     });
@@ -317,6 +327,27 @@ test('offline at start: unavailable but polling still starts', async () => {
   assert.match(d._reason, /ECONNREFUSED/);
   await d.onUninit();
 });
+test('weak WiFi: unavailable only after three failed polls in a row, G2 is asked once per poll', async () => {
+  state.extra = { product: 'ohmonwifiG2', min_temp: '-30', max_temp: '30' };
+  const d = makeDevice(host);
+  await d.onInit();
+  state.calls.length = 0;
+  await d.setCapabilityValues();
+  assert.deepStrictEqual(state.calls, ['/info']);
+  const poll = async (address) => {
+    d.api.host = address;
+    await d.setCapabilityValues();
+    return d._available;
+  };
+  const bad = '127.0.0.1:1';
+  assert.deepStrictEqual([await poll(bad), await poll(bad)], [true, true]);
+  assert.strictEqual(await poll(host), true);
+  assert.deepStrictEqual([await poll(bad), await poll(bad), await poll(bad)], [true, true, false], 'a good poll resets the count');
+  assert.match(d._reason, /ECONNREFUSED/);
+  assert.strictEqual(await poll(host), true);
+  state.extra = {};
+  await d.onUninit();
+});
 test('discovery: seen again keeps the device available, and polls at once when it was unavailable', async () => {
   const d = makeDevice(host);
   await d.onInit();
@@ -453,6 +484,90 @@ test('outdoor temperature: actual temperature or only a sensor value', async () 
   assert.strictEqual(d._caps[actual], null, 'actual temperature emptied in BYPASS');
   state.extra = {};
   await d.onUninit();
+});
+// Pairing: one driver per model, all on the same fake device.
+const pair = async (id) => {
+  const driver = allDrivers[id];
+  const session = {
+    handlers: {},
+    views: [],
+    setHandler: (name, fn) => {
+      session.handlers[name] = fn;
+    },
+    showView: (view) => session.views.push(view),
+  };
+  await driver.onPair(session);
+  return session;
+};
+test('models: every driver loads and the shared flow cards are registered once', async () => {
+  const ids = ['ohm-on-wifi', 'ohmonwifi-plus', 'ohmonwifi-g2'];
+  let registered = 0;
+  const { getActionCard } = homey.flow;
+  homey.flow.getActionCard = () => ({ registerRunListener: () => registered++ });
+  for (const id of ids) {
+    allDrivers[id] = new (require(path.join(appDir, 'drivers', id, 'driver.js')))();
+    allDrivers[id].id = id;
+    allDrivers[id].onInit();
+    require(path.join(appDir, 'drivers', id, 'device.js'));
+  }
+  homey.flow.getActionCard = getActionCard;
+  assert.strictEqual(registered, 0, 'already registered by the first driver');
+});
+test('settings: the generation 1 sensor type list is the G2 list without the custom table', async () => {
+  const ids = require(path.join(appDir, '.homeycompose/drivers/settings/type.json')).values.map((v) => v.id);
+  assert.deepStrictEqual(ids, sensorTypes.filter((id) => id !== 'custom'));
+});
+test('pairing: each model is only accepted by its own driver, search and manual', async () => {
+  const cases = { 'ohm-on-wifi': {}, 'ohmonwifi-plus': { product: 'ohmonwifiplus' }, 'ohmonwifi-g2': { product: 'ohmonwifiG2' } };
+  const txt = {
+    devicename: 'ohmonwifi', devicetype: 'ohmonwifi', deviceid: '12345678', firmware: '1',
+  };
+  for (const [model, extra] of Object.entries(cases)) {
+    state.extra = extra;
+    for (const id of Object.keys(cases)) {
+      discovered = { 12345678: { id: '12345678', address: host, txt: { ...txt } } };
+      const session = await pair(id);
+      const list = await session.handlers.list_devices();
+      if (id === model) {
+        assert.strictEqual(list.length, 1, `${model} found by ${id}`);
+        assert.strictEqual((await session.handlers.manual_pairing({ address: host })).data.id, '12345678');
+      } else {
+        assert.deepStrictEqual([list.length, session.views], [0, ['select_pairing']], `${model} not found by ${id}`);
+        await assert.rejects(session.handlers.manual_pairing({ address: host }), /This is an Ohmonwifi .*choose that model/);
+      }
+    }
+  }
+  state.extra = {};
+});
+test('pairing: a G2 added with the first driver is not offered again, an unreachable unit is kept', async () => {
+  state.extra = { product: 'ohmonwifiG2' };
+  allDrivers['ohm-on-wifi'].devices = [{ getData: () => ({ id: '12345678' }), getName: () => 'Heat pump' }];
+  const session = await pair('ohmonwifi-g2');
+  assert.strictEqual((await session.handlers.list_devices()).length, 0);
+  await assert.rejects(session.handlers.manual_pairing({ address: host }), /already added in Homey as "Heat pump"/);
+  allDrivers['ohm-on-wifi'].devices = [];
+  discovered = { 1: { id: '1', address: '127.0.0.1:1', txt: { devicename: 'a', devicetype: 'b', deviceid: '1' } } };
+  assert.strictEqual((await session.handlers.list_devices()).length, 1);
+  state.extra = {};
+});
+test('Plus: uses the G2 commands without /getconfig, the generation 1 commands with it', async () => {
+  for (const g2 of [true, false]) {
+    state.extra = { product: 'ohmonwifiplus', min_temp: '-30', max_temp: '30' };
+    state.noGetconfig = g2;
+    const d = makeDevice(host);
+    delete d._settings.min_temp;
+    delete d._settings.max_temp;
+    await d.onInit();
+    assert.strictEqual(d._available, true, d._reason);
+    assert.strictEqual(d.api.g2, g2);
+    assert.strictEqual(d.getCapabilityOptions('target_temperature').min, g2 ? -30 : 15, 'range from the device');
+    state.calls.length = 0;
+    await d.applySensorType('7').catch(() => {});
+    assert.ok(state.calls.some((u) => u.startsWith(g2 ? '/type/' : '/copydefault/')), state.calls.join());
+    state.noGetconfig = false;
+    await d.onUninit();
+  }
+  state.extra = {};
 });
 if (realHost) {
   test(`REAL device ${realHost}: read-only poll`, async () => {

@@ -6,6 +6,9 @@ const {
 } = require('../lib/helpers');
 const OhmOnWifiAPI = require('../lib/ohmonwifi');
 
+// Failed polls in a row before a device that was available is shown as unavailable.
+const MAX_FAILED_POLLS = 3;
+
 module.exports = class mainDevice extends Device {
 
   /**
@@ -25,7 +28,9 @@ module.exports = class mainDevice extends Device {
     await checkCapabilities(this);
 
     try {
-      await this.setCapabilityOptions('target_temperature', { min: settings.min_temp, max: settings.max_temp });
+      // Plus and G2 have no range settings: the first poll replaces the wide default with the device's range.
+      const { min_temp: min = -50, max_temp: max = 70 } = settings;
+      await this.setCapabilityOptions('target_temperature', { min, max });
       await this.setCapabilityListeners();
     } catch (error) {
       this.log(`${this.getName()} - onInit error: ${error}`);
@@ -354,11 +359,13 @@ module.exports = class mainDevice extends Device {
           ? `${deviceInfo.code} ${deviceInfo.address}:${deviceInfo.port}`
           : deviceInfo.message);
       }
-      const deviceConfig = await this.api.getConfig();
+      // G2 has everything in /info, don't ask for it twice.
+      const deviceConfig = this.api.g2 ? deviceInfo : await this.api.getConfig();
       if (deviceConfig instanceof Error) throw deviceConfig;
       this.log(`deviceInfo: ${typeof deviceInfo} ${JSON.stringify(deviceInfo)}`);
       this.log(`deviceConfig: ${typeof deviceConfig} ${JSON.stringify(deviceConfig)}`);
       if (deviceInfo && deviceConfig) {
+        this.failedPolls = 0;
         if (this.getAvailable() === false) this.setAvailable();
         const device = { ...deviceInfo, ...deviceConfig };
         const settings = this.getSettings();
@@ -416,7 +423,9 @@ module.exports = class mainDevice extends Device {
           // G2 custom table, reported as "t=r&t=r&...".
           const current = String(settings.custom_table || '').trim().split(/[\s,;&]+/).join('&');
           if (settings.type !== 'custom' || current !== device.type) {
-            await this.setSettings({ type: 'custom', custom_table: device.type.split('&').join(' ') });
+            // A G2 on the generation 1 driver has no custom table setting: must not make it unavailable.
+            await this.setSettings({ type: 'custom', custom_table: device.type.split('&').join(' ') })
+              .catch((error) => this.log(`${this.getName()} - custom table not stored: ${error}`));
           }
         } else if (device.type !== settings.type) {
           // Homey refuses a type that isn't in the dropdown. That must not make the device unavailable.
@@ -431,7 +440,10 @@ module.exports = class mainDevice extends Device {
         if (device.firmware !== settings.firmware) await this.setSettings({ firmware: device.firmware });
       }
     } catch (error) {
-      this.log(`${this.getName()} - setCapabilityValues - offline: ${error}`);
+      this.failedPolls = (this.failedPolls || 0) + 1;
+      this.log(`${this.getName()} - setCapabilityValues - failed poll ${this.failedPolls}: ${error}`);
+      // A weak WiFi loses a poll now and then: keep the last values until several in a row have failed.
+      if (!check && this.failedPolls < MAX_FAILED_POLLS && this.getAvailable() !== false) return;
       this.setUnavailable(`Device offline - ${error}`).catch(() => {});
     }
   }

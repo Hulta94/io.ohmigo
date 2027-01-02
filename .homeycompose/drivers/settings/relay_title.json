@@ -1,0 +1,13 @@
+{
+  "id": "relay_title",
+  "type": "text",
+  "label": {
+    "en": "Relay button name",
+    "sv": "Namn på reläknappen"
+  },
+  "value": "",
+  "hint": {
+    "en": "Name of the relay on/off button. On = ACTIVE, off = BYPASS. Leave empty for the default name.",
+    "sv": "Namn på reläets på/av-knapp. På = AKTIV, av = BYPASS. Lämna tomt för standardnamnet."
+  }
+}

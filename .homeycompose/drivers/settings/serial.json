@@ -1,0 +1,13 @@
+{
+  "id": "serial",
+  "type": "label",
+  "label": {
+    "en": "Serial number",
+    "sv": "Serienummer"
+  },
+  "value": "0000000000",
+  "hint": {
+    "en": "Serial number",
+    "sv": "Serienummer"
+  }
+}

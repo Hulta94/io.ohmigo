@@ -1,0 +1,18 @@
+{
+  "id": "min_temp",
+  "type": "number",
+  "label": {
+    "en": "Minimum temperature",
+    "sv": "Minsta temperatur"
+  },
+  "value": 5,
+  "min": -50,
+  "max": 70,
+  "units": {
+    "en": "°C"
+  },
+  "hint": {
+    "en": "Minimum temperature supported by the target device.",
+    "sv": "Minsta temperatur som stöds av målenheten."
+  }
+}

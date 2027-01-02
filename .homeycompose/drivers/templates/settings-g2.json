@@ -1,0 +1,49 @@
+{
+  "settings": [
+    {
+      "type": "group",
+      "label": {
+        "en": "Device configuration",
+        "sv": "Enhetskonfiguration"
+      },
+      "children": [
+        {
+          "id": "address",
+          "$extends": "address"
+        },
+        {
+          "id": "interval",
+          "$extends": "interval"
+        },
+        {
+          "id": "type",
+          "$extends": "type-g2"
+        },
+        {
+          "id": "custom_table",
+          "$extends": "custom_table"
+        },
+        {
+          "id": "relay_title",
+          "$extends": "relay_title"
+        },
+        {
+          "id": "relay_lock",
+          "$extends": "relay_lock"
+        },
+        {
+          "id": "outdoor_as_actual",
+          "$extends": "outdoor_as_actual"
+        },
+        {
+          "id": "serial",
+          "$extends": "serial"
+        },
+        {
+          "id": "firmware",
+          "$extends": "firmware"
+        }
+      ]
+    }
+  ]
+}

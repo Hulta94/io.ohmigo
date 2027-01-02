@@ -1,14 +1,14 @@
 {
   "id": "io.ohmigo",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "Ohmigo - Ohm on Wifi",
-    "sv": "Ohmigo - Ohm on Wifi"
+    "en": "Ohmigo - Ohmonwifi",
+    "sv": "Ohmigo - Ohmonwifi"
   },
   "description": {
     "en": "Simplify everyday life with smart technology",

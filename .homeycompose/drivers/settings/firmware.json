@@ -1,0 +1,13 @@
+{
+  "id": "firmware",
+  "type": "label",
+  "label": {
+    "en": "Firmware version",
+    "sv": "Firmware version"
+  },
+  "value": "1.0.0 BUILD: Feb  7 2023 23:07:31",
+  "hint": {
+    "en": "Firmware version",
+    "sv": "Firmware version"
+  }
+}

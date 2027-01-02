@@ -1,6 +1,7 @@
 {
   "name": {
-    "en": "Ohm On Wifi"
+    "en": "Ohmonwifi (generation 1)",
+    "sv": "Ohmonwifi (generation 1)"
   },
   "class": "sensor",
   "capabilities": [
@@ -10,5 +11,9 @@
     "measure_type",
     "measure_uptime"
   ],
-  "$extends": ["device", "pair-mdns", "settings"]
+  "$extends": [
+    "device",
+    "pair-mdns",
+    "settings"
+  ]
 }
