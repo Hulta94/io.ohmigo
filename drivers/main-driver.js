@@ -6,7 +6,7 @@ const OhmOnWifiAPI = require('../lib/ohmonwifi');
 // One driver per model. They share all code, so a G2 that was added with the first driver
 // before the others existed keeps working there.
 const MODELS = {
-  gen1: { driver: 'ohm-on-wifi', name: 'Ohmonwifi (generation 1)' },
+  gen1: { driver: 'ohm-on-wifi', name: 'Ohmonwifi G1' },
   plus: { driver: 'ohmonwifi-plus', name: 'Ohmonwifi Plus' },
   g2: { driver: 'ohmonwifi-g2', name: 'Ohmonwifi G2' },
 };

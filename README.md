@@ -1,6 +1,6 @@
 # Ohmigo - Ohmonwifi
 
-OHMIGO® Ohm On WiFi can send resistance as an output signal and can replace your current temperature sensor. It is available in three models, each with its own entry when you add a device: Ohmonwifi (generation 1), Ohmonwifi Plus and Ohmonwifi G2.
+OHMIGO® Ohm On WiFi can send resistance as an output signal and can replace your current temperature sensor. It is available in three models, each with its own entry when you add a device: Ohmonwifi G1, Ohmonwifi Plus and Ohmonwifi G2.
 
 In almost all types of control systems there are sensors that detect and control the current temperature.
 
