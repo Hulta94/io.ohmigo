@@ -181,9 +181,6 @@ const server = http.createServer((req, res) => {
     });
   }
   if (req.url === '/getconfig') {
-    if (state.noGetconfig) {
-      res.writeHead(404); return res.end('<html>');
-    }
     return json({
       device_name: 'ohmonwifi', min_temp: '15', max_temp: '30', type: state.type, type_name: 'NTC22K',
     });
@@ -550,24 +547,25 @@ test('pairing: a G2 added with the first driver is not offered again, an unreach
   assert.strictEqual((await session.handlers.list_devices()).length, 1);
   state.extra = {};
 });
-test('Plus: uses the G2 commands without /getconfig, the generation 1 commands with it', async () => {
-  for (const g2 of [true, false]) {
-    state.extra = { product: 'ohmonwifiplus', min_temp: '-30', max_temp: '30' };
-    state.noGetconfig = g2;
-    const d = makeDevice(host);
-    delete d._settings.min_temp;
-    delete d._settings.max_temp;
-    await d.onInit();
-    assert.strictEqual(d._available, true, d._reason);
-    assert.strictEqual(d.api.g2, g2);
-    assert.strictEqual(d.getCapabilityOptions('target_temperature').min, g2 ? -30 : 15, 'range from the device');
-    state.calls.length = 0;
-    await d.applySensorType('7').catch(() => {});
-    assert.ok(state.calls.some((u) => u.startsWith(g2 ? '/type/' : '/copydefault/')), state.calls.join());
-    state.noGetconfig = false;
-    await d.onUninit();
-  }
+test('Plus: same REST API as G2, also when it would answer /getconfig', async () => {
+  state.extra = {
+    product: 'ohmonwifiplus', min_temp: '-30', max_temp: '30', relay: 'ON',
+  };
+  state.relayApi = true;
+  const d = makeDevice(host);
+  delete d._settings.min_temp;
+  delete d._settings.max_temp;
+  state.calls.length = 0;
+  await d.onInit();
+  assert.strictEqual(d._available, true, d._reason);
+  assert.deepStrictEqual(state.calls, ['/info']);
+  assert.strictEqual(d.getCapabilityOptions('target_temperature').min, -30, 'range from the device');
+  await d._listeners.onoff(false);
+  assert.strictEqual(state.extra.relay, 'OFF');
+  await d.applySensorType('7').catch(() => {});
+  assert.ok(state.calls.some((u) => u.startsWith('/type/')) && !state.calls.some((u) => u.startsWith('/copydefault/')));
   state.extra = {};
+  await d.onUninit();
 });
 if (realHost) {
   test(`REAL device ${realHost}: read-only poll`, async () => {

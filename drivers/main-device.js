@@ -253,7 +253,7 @@ module.exports = class mainDevice extends Device {
    */
   async applySensorType(type, table = '') {
     if (type === 'custom') {
-      if (!this.api.g2) throw new Error('A custom table is only supported on G2.');
+      if (!this.api.g2) throw new Error('A custom table is not supported on generation 1.');
       return this.api.setType(OhmOnWifiAPI.parseCustomTable(table));
     }
     if (this.api.g2) return this.api.setType(type);
