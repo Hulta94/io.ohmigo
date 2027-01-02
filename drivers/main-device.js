@@ -233,6 +233,7 @@ module.exports = class mainDevice extends Device {
    * @param {boolean} check
    */
   async updateAuxTemperature(device, check) {
+    if (this.api.model === 'plus') return; // Plus has no AUX input
     const key = 'measure_temperature.aux';
     const raw = device.aux_available === false ? NaN : parseFloat(device.aux_temperature);
     const value = Number.isFinite(raw) ? raw : null;

@@ -11,7 +11,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=ohm-on-wifi|ohmonwifi-plus|ohmonwifi-g2&capabilities=measure_temperature.aux"
+      "filter": "driver_id=ohm-on-wifi|ohmonwifi-g2&capabilities=measure_temperature.aux"
     }
   ],
   "tokens": [

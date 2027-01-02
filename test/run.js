@@ -549,7 +549,7 @@ test('pairing: a G2 added with the first driver is not offered again, an unreach
 });
 test('Plus: same REST API as G2, also when it would answer /getconfig', async () => {
   state.extra = {
-    product: 'ohmonwifiplus', min_temp: '-30', max_temp: '30', relay: 'ON',
+    product: 'ohmonwifiplus', min_temp: '-30', max_temp: '30', relay: 'ON', aux_temperature: '2.8', aux_available: true,
   };
   state.relayApi = true;
   const d = makeDevice(host);
@@ -559,6 +559,7 @@ test('Plus: same REST API as G2, also when it would answer /getconfig', async ()
   await d.onInit();
   assert.strictEqual(d._available, true, d._reason);
   assert.deepStrictEqual(state.calls, ['/info']);
+  assert.ok(!d.hasCapability('measure_temperature.aux'), 'Plus has no AUX input');
   assert.strictEqual(d.getCapabilityOptions('target_temperature').min, -30, 'range from the device');
   await d._listeners.onoff(false);
   assert.strictEqual(state.extra.relay, 'OFF');
